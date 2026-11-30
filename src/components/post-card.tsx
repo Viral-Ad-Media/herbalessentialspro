@@ -11,7 +11,7 @@ export function PostCard({ post }: { post: Post }) {
           {post.coverImage && (
             <Image
               src={post.coverImage}
-              alt=""
+              alt={post.coverImageAlt ?? ""}
               fill
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
               className="object-cover transition duration-500 group-hover:scale-105"

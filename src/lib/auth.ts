@@ -1,9 +1,11 @@
 import { betterAuth } from "better-auth";
+import { isNull } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { emailEnabled, resetPasswordEmail, sendEmail } from "@/lib/email";
 
 const adminEmails = (process.env.ADMIN_EMAILS ?? "")
   .split(",")
@@ -30,6 +32,16 @@ export const auth = betterAuth({
     enabled: true,
     // Public sign-up is off by default; only emails in ADMIN_EMAILS may register.
     disableSignUp: process.env.ALLOW_SIGNUP !== "true" && adminEmails.length === 0,
+    // "Lost your password?" works only when an email service is configured.
+    ...(emailEnabled()
+      ? {
+          resetPasswordTokenExpiresIn: 3600,
+          revokeSessionsOnPasswordReset: true,
+          sendResetPassword: async ({ user, url }: { user: { email: string; name: string }; url: string }) => {
+            await sendEmail({ to: user.email, ...resetPasswordEmail(user.name || user.email, url) });
+          },
+        }
+      : {}),
   },
   user: {
     additionalFields: {
@@ -46,6 +58,11 @@ export const auth = betterAuth({
           }
           return { data: { ...u, role: isAdmin ? "admin" : "reader" } };
         },
+        // The first administrator becomes the author of starter posts that have none.
+        after: async (u) => {
+          if ((u as { role?: string }).role !== "admin") return;
+          await db.update(schema.post).set({ authorId: u.id }).where(isNull(schema.post.authorId));
+        },
       },
     },
   },
@@ -56,8 +73,53 @@ export async function getSession() {
   return auth.api.getSession({ headers: await headers() });
 }
 
-export async function requireAdmin() {
+/** WordPress-style roles. "reader" is WordPress's Subscriber. */
+export const ROLES = {
+  admin: "Administrator",
+  editor: "Editor",
+  author: "Author",
+  contributor: "Contributor",
+  reader: "Subscriber",
+} as const;
+export type Role = keyof typeof ROLES;
+const RANK: Record<Role, number> = { reader: 0, contributor: 1, author: 2, editor: 3, admin: 4 };
+
+/** WordPress capabilities, mapped to the lowest role that has them. */
+export const CAPS = {
+  read: "reader",
+  edit_posts: "contributor",
+  publish_posts: "author",
+  upload_files: "author",
+  edit_others_posts: "editor",
+  edit_pages: "editor",
+  manage_categories: "editor",
+  manage_products: "editor",
+  manage_redirects: "editor",
+  edit_theme_options: "admin",
+  list_users: "admin",
+  manage_options: "admin",
+  import: "admin",
+} as const satisfies Record<string, Role>;
+export type Cap = keyof typeof CAPS;
+export function can(u: unknown, cap: Cap) {
+  return hasRole(u, CAPS[cap]);
+}
+
+export function roleOf(u: unknown): Role {
+  const r = (u as { role?: string } | undefined)?.role;
+  return r && r in ROLES ? (r as Role) : "reader";
+}
+export function hasRole(u: unknown, min: Role) {
+  return RANK[roleOf(u)] >= RANK[min];
+}
+
+/** The signed-in user if they have at least `min` role, else null. */
+export async function requireRole(min: Role) {
   const s = await getSession();
-  if (!s || (s.user as { role?: string }).role !== "admin") return null;
-  return s;
+  if (!s || !hasRole(s.user, min)) return null;
+  return { ...s, role: roleOf(s.user) };
+}
+
+export async function requireAdmin() {
+  return requireRole("admin");
 }

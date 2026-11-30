@@ -1,6 +1,6 @@
 /**
  * Applies the SQL migrations in ./drizzle, then loads the starter posts if the
- * database has none yet. Runs automatically before `next build` (see the
+ * database has none yet, or runs the one-time content refresh (see refreshContent). Runs automatically before `next build` (see the
  * "build" script), and can be run on its own with `npm run db:migrate`.
  *
  * - No DATABASE_URL: skipped with a warning, so a build without a database
@@ -17,7 +17,7 @@ import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import { createDb, isLocalDatabase } from "../src/db";
 import { post } from "../src/db/schema";
-import { seed } from "../src/db/seed-data";
+import { refreshContent, seed } from "../src/db/seed-data";
 
 const migrationsFolder = "./drizzle";
 
@@ -47,7 +47,9 @@ async function main() {
     const seeded = await seed(db, { overwrite: false });
     console.log(`[db] Empty database: loaded ${seeded} starter posts.`);
   } else {
-    console.log(`[db] Up to date (${n} posts).`);
+    const { refreshed, skipped } = await refreshContent(db);
+    if (skipped) console.log(`[db] Up to date (${n} posts).`);
+    else console.log(`[db] Content refresh: ${refreshed} starter post(s) updated (old text kept as a revision), media indexed, SEO scores recalculated.`);
   }
 }
 

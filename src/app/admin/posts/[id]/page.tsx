@@ -1,24 +1,10 @@
-import { eq } from "drizzle-orm";
-import { notFound } from "next/navigation";
-import { db } from "@/db";
-import { post } from "@/db/schema";
-import { getCategories } from "@/lib/posts";
-import { PostForm } from "../../post-form";
+import { EditScreen } from "../../_components/edit-screen";
+import type { SP } from "../../_components/ui";
+import { pageGuard } from "../../_lib/guard";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> };
+export const metadata = { title: { absolute: "Edit Post ‹ Admin" } };
 
-export default async function EditPost({ params, searchParams }: Props) {
-  const { id } = await params;
-  const categories = await getCategories();
-  if (id === "new") return <><h1 className="mb-6 text-2xl font-semibold">New post</h1><PostForm categories={categories} /></>;
-  const n = Number(id);
-  if (!Number.isInteger(n)) notFound();
-  const [p] = await db.select().from(post).where(eq(post.id, n)).limit(1);
-  if (!p) notFound();
-  return (
-    <>
-      <h1 className="mb-6 text-2xl font-semibold">Edit post</h1>
-      <PostForm p={p} categories={categories} saved={(await searchParams).saved === "1"} />
-    </>
-  );
+export default async function EditPostPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
+  const me = await pageGuard("edit_posts");
+  return <EditScreen type="post" id={(await params).id} sp={await searchParams} me={me} />;
 }
