@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { getCategories, getPublishedPosts } from "@/lib/posts";
 import { SITE } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+// Regenerated at most once an hour instead of on every request.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, cats] = await Promise.all([getPublishedPosts(), getCategories()]);

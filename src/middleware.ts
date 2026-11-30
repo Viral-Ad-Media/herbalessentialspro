@@ -17,4 +17,13 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/((?!_next/|uploads/|api/|favicon.ico).*)"] };
+// Only the old spam, WordPress and dated URLs handled above. Matching every page ran this
+// function on each request, even for pages that need no redirect.
+export const config = {
+  matcher: [
+    "/(hint|humanityinternational)/:path*",
+    "/(wp-(?:admin|content|includes|login).*)",
+    "/((?!_next/|uploads/|api/).*\\.[pP][hH][pP])",
+    "/:y(\\d{4})/:m(\\d{2})/:d(\\d{2})/:slug",
+  ],
+};
