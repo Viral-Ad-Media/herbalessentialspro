@@ -1,0 +1,22 @@
+/* wp-login.php look */
+.wp-login { min-height: 100vh; background: #f0f0f1; color: #3c434a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif; font-size: 13px; line-height: 1.4; }
+.wp-login #login { width: 320px; padding: 8% 0 0; margin: auto; }
+.wp-login h1 { text-align: center; margin: 0 0 24px; }
+.wp-login h1 a { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; color: #1d2327; text-decoration: none; font-size: 20px; font-weight: 600; }
+.wp-login h1 .mark { width: 84px; height: 84px; border-radius: 50%; background: #2f5d3a; color: #fff; display: grid; place-items: center; font-size: 40px; font-family: Georgia, serif; }
+.wp-login form { margin-top: 20px; padding: 26px 24px; background: #fff; border: 1px solid #c3c4c7; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.wp-login label { display: block; font-size: 14px; margin-bottom: 3px; }
+.wp-login input[type=text], .wp-login input[type=email], .wp-login input[type=password] { width: 100%; box-sizing: border-box; font-size: 24px; line-height: 1.33; padding: 3px 5px; margin: 2px 6px 16px 0; min-height: 40px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; color: #2c3338; }
+.wp-login input:focus { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; outline: 2px solid transparent; }
+.wp-login .forgetmenot { float: left; display: flex; gap: 4px; align-items: center; font-size: 12px; margin-top: 8px; }
+.wp-login .submit { text-align: right; overflow: hidden; }
+.wp-login .button-primary { background: #2271b1; border: 1px solid #2271b1; color: #fff; border-radius: 3px; min-height: 32px; padding: 0 12px; font-size: 13px; cursor: pointer; }
+.wp-login .button-primary:hover { background: #135e96; }
+.wp-login .button-primary:disabled { opacity: .6; cursor: default; }
+.wp-login .message, .wp-login #login_error, .wp-login .notice-info { background: #fff; border-left: 4px solid #72aee6; box-shadow: 0 1px 1px rgba(0,0,0,.04); padding: 12px; margin: 0 0 20px; word-wrap: break-word; }
+.wp-login #login_error { border-left-color: #d63638; }
+.wp-login .success { border-left-color: #00a32a; }
+.wp-login #nav, .wp-login #backtoblog { font-size: 13px; padding: 0 24px; margin: 24px 0 0; }
+.wp-login #nav a, .wp-login #backtoblog a { color: #50575e; text-decoration: none; }
+.wp-login #nav a:hover, .wp-login #backtoblog a:hover { color: #135e96; }
+.wp-login .description { color: #646970; font-size: 13px; margin: -8px 0 16px; }

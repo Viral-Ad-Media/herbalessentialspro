@@ -20,20 +20,60 @@ body {
 }
 
 /* Article typography */
-.prose-herbal { line-height: 1.8; font-size: 1.0625rem; color: #2b2b2b; }
-.prose-herbal h2 { font-size: 1.5rem; font-weight: 600; margin: 2.25rem 0 0.75rem; color: var(--hp-leaf); }
-.prose-herbal h3 { font-size: 1.2rem; font-weight: 600; margin: 1.75rem 0 0.5rem; }
-.prose-herbal p { margin: 1rem 0; }
-.prose-herbal ul, .prose-herbal ol { margin: 1rem 0; padding-left: 1.4rem; }
-.prose-herbal ul { list-style: disc; }
-.prose-herbal ol { list-style: decimal; }
-.prose-herbal li { margin: 0.35rem 0; }
-.prose-herbal a { color: var(--hp-leaf); text-decoration: underline; text-underline-offset: 3px; }
-.prose-herbal img { border-radius: 1rem; margin: 2rem 0; width: 100%; height: auto; max-height: 26rem; object-fit: cover; }
-.prose-herbal table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.95rem; }
-.prose-herbal th, .prose-herbal td { border-bottom: 1px solid var(--hp-mist); padding: 0.6rem 0.5rem; text-align: left; }
-.prose-herbal th { background: #eef5ec; font-weight: 600; }
-.prose-herbal em:last-child { color: var(--hp-muted); }
-.prose-herbal strong { color: #1b1b1b; }
+.prose-herbal { line-height: 1.85; font-size: 1.075rem; color: #2b2b2b; }
+.prose-herbal > p:first-child::first-letter {
+  float: left; font-size: 3.6rem; line-height: 0.9; font-weight: 600; color: var(--hp-leaf);
+  margin: 0.35rem 0.6rem 0 0; padding: 0.35rem 0.55rem; border-radius: 0.9rem; background: #e4f5e9;
+}
+.prose-herbal h2 {
+  position: relative; font-size: 1.65rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em;
+  margin: 3rem 0 1rem; padding-top: 1.25rem; color: var(--hp-ink); scroll-margin-top: 6rem;
+}
+.prose-herbal h2::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 2.5rem; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--hp-leaf), #1ba865);
+}
+.prose-herbal h3 { font-size: 1.2rem; font-weight: 600; margin: 2rem 0 0.5rem; color: var(--hp-leaf); scroll-margin-top: 6rem; }
+.prose-herbal p { margin: 1.1rem 0; }
+.prose-herbal ul, .prose-herbal ol { margin: 1.25rem 0; padding-left: 0; list-style: none; }
+.prose-herbal li { position: relative; margin: 0.6rem 0; padding-left: 2rem; }
+.prose-herbal ul > li::before {
+  content: ""; position: absolute; left: 0.35rem; top: 0.72em; width: 0.6rem; height: 0.6rem;
+  border-radius: 0 60% 0 60%; background: #1ba865;
+}
+.prose-herbal ol { counter-reset: hp-step; }
+.prose-herbal ol > li { counter-increment: hp-step; }
+.prose-herbal ol > li::before {
+  content: counter(hp-step); position: absolute; left: 0; top: 0.2em; display: grid; place-items: center;
+  width: 1.45rem; height: 1.45rem; border-radius: 999px; background: var(--hp-leaf); color: #88ffc7;
+  font-size: 0.75rem; font-weight: 600; line-height: 1;
+}
+.prose-herbal a { color: var(--hp-leaf); font-weight: 500; text-decoration: underline; text-decoration-color: #88ffc7; text-decoration-thickness: 2px; text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.prose-herbal a:hover { text-decoration-color: var(--hp-leaf); }
+.prose-herbal img {
+  border-radius: 1.5rem; margin: 2.25rem 0; width: 100%; height: auto; max-height: 28rem; object-fit: cover;
+  box-shadow: 0 25px 50px -28px rgba(0, 0, 0, 0.45);
+}
+.prose-herbal blockquote {
+  margin: 2rem 0; padding: 1.25rem 1.5rem; border-left: 4px solid #1ba865; border-radius: 0 1.25rem 1.25rem 0;
+  background: #eef8f0; font-size: 1.15rem; color: var(--hp-ink);
+}
+.prose-herbal blockquote p { margin: 0.25rem 0; }
+.prose-herbal table {
+  width: 100%; border-collapse: separate; border-spacing: 0; margin: 2rem 0; font-size: 0.95rem;
+  border-radius: 1.25rem; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.06);
+}
+.prose-herbal th, .prose-herbal td { border-bottom: 1px solid var(--hp-mist); padding: 0.75rem 1rem; text-align: left; }
+.prose-herbal tr:last-child td { border-bottom: 0; }
+.prose-herbal th { background: var(--hp-leaf); color: #fff; font-weight: 600; }
+.prose-herbal tbody tr:nth-child(even) td { background: #f7faf5; }
+.prose-herbal hr { margin: 2.5rem auto; width: 5rem; border: 0; border-top: 3px dotted #1ba865; }
+.prose-herbal code { background: #eef5ec; padding: 0.1rem 0.4rem; border-radius: 0.4rem; font-size: 0.9em; }
+.prose-herbal strong { color: #1b1b1b; font-weight: 600; }
+/* The closing "not medical advice" line most posts end with */
+.prose-herbal > p:last-child:has(> em:only-child) {
+  margin-top: 2.5rem; padding: 1rem 1.25rem; border-radius: 1rem; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.06); font-size: 0.875rem; color: var(--hp-muted);
+}
 
 :root { --hp-leaf: #236622; --hp-mist: #ececec; --hp-muted: #6b6b6b; --hp-ink: #1b1b1b; }
