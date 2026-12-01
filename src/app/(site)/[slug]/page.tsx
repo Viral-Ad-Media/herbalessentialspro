@@ -8,10 +8,12 @@ import { TableOfContents } from "@/components/blog/toc";
 import { CategoryChip, PostCard } from "@/components/post-card";
 import { categoryTheme } from "@/lib/category-theme";
 import { formatDate, readingTime } from "@/lib/format";
-import { renderMarkdown } from "@/lib/markdown";
-import { getCategories, getPostBySlug, getPublishedPosts } from "@/lib/posts";
+import { loadRenderContext } from "@/lib/content/context";
+import { renderContent } from "@/lib/content/render";
+import { getCategories, getPostBySlug, getPublishedPosts, getTagsForPost } from "@/lib/posts";
+import { getSettings } from "@/lib/settings";
 import { SITE } from "@/lib/site";
-import { withHeadingIds } from "@/lib/toc";
+import type { TocHeading } from "@/lib/toc";
 
 // Rendered per request: content lives in the database, which may not be reachable at build time.
 export const dynamic = "force-dynamic";
@@ -20,11 +22,23 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPostBySlug((await params).slug);
   if (!p) return {};
+  const title = p.seoTitle?.trim() || p.title;
+  const description = p.seoDescription?.trim() || p.excerpt;
   return {
-    title: p.title,
-    description: p.excerpt,
-    alternates: { canonical: `/${p.slug}` },
-    openGraph: { type: "article", title: p.title, description: p.excerpt, images: p.coverImage ? [p.coverImage] : [] },
+    // A custom SEO title is used exactly as written, like Rank Math does.
+    title: p.seoTitle?.trim() ? { absolute: title } : title,
+    description,
+    alternates: { canonical: p.canonicalUrl?.trim() || `/${p.slug}` },
+    robots: p.noindex ? { index: false, follow: true } : undefined,
+    openGraph: {
+      type: p.type === "page" ? "website" : "article",
+      title,
+      description,
+      images: p.coverImage ? [{ url: p.coverImage, alt: p.coverImageAlt ?? "" }] : [],
+      publishedTime: p.publishedAt?.toISOString(),
+      modifiedTime: p.updatedAt.toISOString(),
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -32,22 +46,43 @@ export default async function PostPage({ params }: Props) {
   const { slug } = await params;
   const p = await getPostBySlug(slug);
   if (!p) notFound();
-  const [all, categories] = await Promise.all([getPublishedPosts(), getCategories()]);
+  const isPage = p.type === "page";
+  const [all, categories, tags, settings, ctx] = await Promise.all([
+    getPublishedPosts(), getCategories(), getTagsForPost(p.id), getSettings(), loadRenderContext(p.content),
+  ]);
 
   const idx = all.findIndex((x) => x.id === p.id);
   const newer = idx > 0 ? all[idx - 1] : null;
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
   const sameCat = all.filter((r) => r.id !== p.id && p.categorySlug && r.categorySlug === p.categorySlug);
-  const related = [...sameCat, ...all.filter((r) => r.id !== p.id && !sameCat.includes(r))].slice(0, 3);
+  const related = isPage ? [] : [...sameCat, ...all.filter((r) => r.id !== p.id && !sameCat.includes(r))].slice(0, 3);
 
-  const { html, headings } = withHeadingIds(renderMarkdown(p.content));
+  const body = renderContent(p.content, ctx);
+  const html = body.html;
+  // Table of contents: per-post switch, and skipped when the post placed its own with [toc].
+  const headings: TocHeading[] = p.showToc && !/\[toc\]/i.test(p.content)
+    ? body.headings.filter((h) => h.level === 2 || h.level === 3).map((h) => ({ id: h.id, text: h.text, level: h.level as 2 | 3 }))
+    : [];
   const theme = categoryTheme(p.categorySlug);
   const url = `${SITE.url}/${p.slug}`;
   const cover = p.coverImage ? new URL(p.coverImage, SITE.url).toString() : null;
   const minutes = readingTime(p.content);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": isPage ? "WebPage" : "BlogPosting",
+    headline: p.title,
+    description: p.seoDescription?.trim() || p.excerpt,
+    image: cover ? [cover] : undefined,
+    datePublished: p.publishedAt?.toISOString(),
+    dateModified: p.updatedAt.toISOString(),
+    mainEntityOfPage: url,
+    keywords: p.focusKeywords || undefined,
+    publisher: { "@type": "Organization", name: settings.blogname, url: SITE.url },
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ReadingProgress targetId="post-body" />
 
       {/* ---------- Header ---------- */}
@@ -94,7 +129,7 @@ export default async function PostPage({ params }: Props) {
         {p.coverImage && (
           <div className="mx-auto max-w-6xl px-4">
             <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] bg-mist shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)] md:aspect-[21/9]">
-              <Image src={p.coverImage} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
+              <Image src={p.coverImage} alt={p.coverImageAlt ?? ""} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
             </div>
           </div>
         )}
@@ -116,6 +151,16 @@ export default async function PostPage({ params }: Props) {
             </div>
           )}
           <div className="prose-herbal" dangerouslySetInnerHTML={{ __html: html }} />
+
+          {tags.length > 0 && (
+            <div className="mt-10 flex flex-wrap gap-2 border-t border-mist pt-6">
+              {tags.map((t) => (
+                <Link key={t.slug} href={`/tag/${t.slug}`} className="rounded-full bg-white px-3 py-1 text-xs text-slate ring-1 ring-black/10 hover:text-leaf">
+                  #{t.name}
+                </Link>
+              ))}
+            </div>
+          )}
 
           <div className="mt-12 flex flex-col gap-4 rounded-3xl bg-white p-6 ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-semibold text-ink">
@@ -178,14 +223,14 @@ export default async function PostPage({ params }: Props) {
   );
 }
 
-function Neighbour({ post, dir }: { post: { slug: string; title: string; coverImage: string | null }; dir: "prev" | "next" }) {
+function Neighbour({ post, dir }: { post: { slug: string; title: string; coverImage: string | null; coverImageAlt: string | null }; dir: "prev" | "next" }) {
   return (
     <Link
       href={`/${post.slug}`}
       className={`group flex items-center gap-4 rounded-3xl bg-white p-3 ring-1 ring-black/5 transition hover:ring-leaf-bright/60 ${dir === "next" ? "flex-row-reverse text-right" : ""}`}
     >
       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-mist">
-        {post.coverImage && <Image src={post.coverImage} alt="" fill sizes="80px" className="object-cover" />}
+        {post.coverImage && <Image src={post.coverImage} alt={post.coverImageAlt ?? ""} fill sizes="80px" className="object-cover" />}
       </div>
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted">{dir === "prev" ? "← Previous" : "Next →"}</p>

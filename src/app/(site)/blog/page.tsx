@@ -186,7 +186,7 @@ export default async function BlogPage({ searchParams }: Props) {
                 <li key={p.id}>
                   <Link href={`/${p.slug}`} className="group flex gap-4 rounded-3xl bg-white p-3 ring-1 ring-black/5 transition hover:ring-leaf-bright/60">
                     <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-mist sm:h-32 sm:w-36">
-                      {p.coverImage && <Image src={p.coverImage} alt="" fill sizes="144px" className="object-cover transition duration-500 group-hover:scale-105" />}
+                      {p.coverImage && <Image src={p.coverImage} alt={p.coverImageAlt ?? ""} fill sizes="144px" className="object-cover transition duration-500 group-hover:scale-105" />}
                     </div>
                     <div className="flex min-w-0 flex-col justify-center py-1 pr-2">
                       <span className="font-mono text-xs text-leaf-bright">0{i + 2}</span>
@@ -279,7 +279,7 @@ function LeadStory({ post }: { post: Post }) {
     <Link href={`/${post.slug}`} className="group flex flex-col overflow-hidden rounded-[2rem] bg-leaf text-white">
       <div className="relative aspect-[16/9] overflow-hidden bg-mist">
         {post.coverImage && (
-          <Image src={post.coverImage} alt="" fill priority sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+          <Image src={post.coverImage} alt={post.coverImageAlt ?? ""} fill priority sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
         )}
         <span className="absolute left-5 top-5 rounded-full bg-mint px-3 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-leaf shadow">Latest</span>
       </div>
