@@ -25,6 +25,7 @@ export async function saveRedirect(id: number | null, form: FormData) {
   if (id) await db.update(redirect).set(values).where(eq(redirect.id, id));
   else await db.insert(redirect).values(values);
   redirectsChanged();
+  revalidatePath("/sitemap.xml");
   revalidatePath("/admin/redirects");
   go("/admin/redirects?message=saved");
 }
@@ -34,6 +35,7 @@ export async function deleteRedirects(form: FormData) {
   const ids = form.getAll("ids").map(Number).filter(Number.isInteger);
   if (ids.length && str(form, "action") === "delete") await db.delete(redirect).where(inArray(redirect.id, ids));
   redirectsChanged();
+  revalidatePath("/sitemap.xml");
   go("/admin/redirects?message=removed");
 }
 
@@ -41,5 +43,6 @@ export async function deleteRedirect(id: number) {
   await actionGuard("manage_redirects");
   await db.delete(redirect).where(eq(redirect.id, id));
   redirectsChanged();
+  revalidatePath("/sitemap.xml");
   go("/admin/redirects?message=removed");
 }

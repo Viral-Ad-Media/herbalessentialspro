@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { emailEnabled, resetPasswordEmail, sendEmail } from "@/lib/email";
+import { SITE } from "@/lib/site";
 
 const adminEmails = (process.env.ADMIN_EMAILS ?? "")
   .split(",")
@@ -18,6 +19,7 @@ const baseURL =
   process.env.BETTER_AUTH_URL ?? vercelUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL);
 const trustedOrigins = [
   process.env.BETTER_AUTH_URL,
+  SITE.url,
   vercelUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL),
   vercelUrl(process.env.VERCEL_URL),
   vercelUrl(process.env.VERCEL_BRANCH_URL),

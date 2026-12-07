@@ -12,7 +12,7 @@ import { loadRenderContext } from "@/lib/content/context";
 import { renderContent } from "@/lib/content/render";
 import { getCategories, getPostBySlug, getPublishedPosts, getTagsForPost } from "@/lib/posts";
 import { getSettings } from "@/lib/settings";
-import { SITE } from "@/lib/site";
+import { SITE, canonicalFor } from "@/lib/site";
 import type { TocHeading } from "@/lib/toc";
 
 // Cached, and regenerated at most once a day. Saving anything in the admin refreshes it at once.
@@ -31,14 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   const title = p.seoTitle?.trim() || p.title;
   const description = p.seoDescription?.trim() || p.excerpt;
+  const canonical = canonicalFor(p.canonicalUrl, `/${p.slug}`);
   return {
     // A custom SEO title is used exactly as written, like Rank Math does.
     title: p.seoTitle?.trim() ? { absolute: title } : title,
     description,
-    alternates: { canonical: p.canonicalUrl?.trim() || `/${p.slug}` },
+    alternates: { canonical },
     robots: p.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       type: p.type === "page" ? "website" : "article",
+      url: canonical,
       title,
       description,
       images: p.coverImage ? [{ url: p.coverImage, alt: p.coverImageAlt ?? "" }] : [],
@@ -71,7 +73,7 @@ export default async function PostPage({ params }: Props) {
     ? body.headings.filter((h) => h.level === 2 || h.level === 3).map((h) => ({ id: h.id, text: h.text, level: h.level as 2 | 3 }))
     : [];
   const theme = categoryTheme(p.categorySlug);
-  const url = `${SITE.url}/${p.slug}`;
+  const url = canonicalFor(p.canonicalUrl, `/${p.slug}`);
   const cover = p.coverImage ? new URL(p.coverImage, SITE.url).toString() : null;
   const minutes = readingTime(p.content);
   const jsonLd = {

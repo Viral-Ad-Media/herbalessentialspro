@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "About", description: "Who we are and how we write about herbs." };
+export const metadata: Metadata = {
+  title: "About",
+  description: "Who we are and how we write about herbs.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (

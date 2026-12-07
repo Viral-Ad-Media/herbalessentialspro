@@ -16,7 +16,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getTag((await params).slug);
-  return c ? { title: c.name, description: c.description ?? undefined } : {};
+  if (!c) return {};
+  const path = `/tag/${c.slug}`;
+  return { title: c.name, description: c.description ?? undefined, alternates: { canonical: path } };
 }
 
 export default async function TagPage({ params }: Props) {

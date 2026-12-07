@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PostCard } from "@/components/post-card";
@@ -5,6 +6,8 @@ import { getCategories, getPublishedPosts } from "@/lib/posts";
 
 // Cached, and regenerated at most once a day. Saving a post in the admin refreshes it at once.
 export const revalidate = 86400;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [posts, categories] = await Promise.all([getPublishedPosts(7), getCategories()]);
