@@ -15,7 +15,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCategory((await params).slug);
-  return c ? { title: c.name, description: c.description ?? undefined } : {};
+  if (!c) return {};
+  const path = `/category/${c.slug}`;
+  return { title: c.name, description: c.description ?? undefined, alternates: { canonical: path } };
 }
 
 export default async function CategoryPage({ params }: Props) {

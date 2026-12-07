@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Blog",
   description: "The Herbal Journal: honest guides to herbal teas, essential oils and gentle everyday wellness.",
+  alternates: { canonical: "/blog" },
 };
 
 const PAGE_SIZE = 9;
