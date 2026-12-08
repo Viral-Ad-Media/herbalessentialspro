@@ -79,3 +79,9 @@ A WordPress-style admin built into the app:
 
 2. Redeploy. The build creates the tables and loads the starter posts on the first deploy.
 3. Before pointing DNS at the new site, rotate any credentials from the old host (DB, FTP/cPanel, WordPress admins), because the old server was compromised.
+
+## Automation API
+
+`/api/automation` is a small JSON API for scheduled jobs: list and read articles, add affiliate products, update an article body, save a new draft, and refresh cached pages. It is off until `AUTOMATION_TOKEN` is set (32+ characters, `openssl rand -hex 32`); callers send `Authorization: Bearer <token>`.
+
+It never publishes, unpublishes, deletes or renames anything. Body updates return the previous body, and a body more than 40% shorter than the current one is refused unless `allowShrink` is sent. The routes are listed at the top of `src/lib/automation/handler.ts`, which is the same file in every site in the network; `src/lib/automation/site.ts` holds what is specific to this site.
