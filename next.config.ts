@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4mb" },
   },
   images: {
+    // Vercel bills each generated image variant. Keep a variant for 31 days once it has
+    // been made. The default is far shorter, so the same images were regenerated all month.
+    minimumCacheTTL: 2678400,
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
   async redirects() {
