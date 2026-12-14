@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins, Bad_Script } from "next/font/google";
 import "./globals.css";
 import "./content.css";
-import { SITE } from "@/lib/site";
+import { DEFAULT_SHARE_IMAGE, SITE } from "@/lib/site";
 import { getSettings } from "@/lib/settings";
 
 const poppins = Poppins({
@@ -18,9 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE.url),
     title: { default: `${s.blogname} | ${s.blogdescription}`, template: `%s | ${s.blogname}` },
     description: SITE.description,
-    openGraph: { siteName: s.blogname, type: "website" },
+    openGraph: { siteName: s.blogname, type: "website", images: [DEFAULT_SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", images: [DEFAULT_SHARE_IMAGE] },
   };
 }
+
+export const viewport: Viewport = { themeColor: "#236622" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

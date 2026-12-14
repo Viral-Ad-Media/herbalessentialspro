@@ -30,6 +30,14 @@ export const SITE = {
   url: canonicalSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
 };
 
+/** Default share image (1200x630) for pages without their own cover image. */
+export const DEFAULT_SHARE_IMAGE = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "Herbal Essentials Pro: herbal teas & natural wellness",
+};
+
 /** Absolute URL on the canonical host for a site path such as "/blog". */
 export const absoluteUrl = (path = "/") => new URL(path, SITE.url).toString();
 

@@ -12,7 +12,7 @@ import { loadRenderContext } from "@/lib/content/context";
 import { renderContent } from "@/lib/content/render";
 import { getCategories, getPostBySlug, getPublishedPosts, getTagsForPost } from "@/lib/posts";
 import { getSettings } from "@/lib/settings";
-import { SITE, canonicalFor } from "@/lib/site";
+import { DEFAULT_SHARE_IMAGE, SITE, canonicalFor } from "@/lib/site";
 import type { TocHeading } from "@/lib/toc";
 
 // Cached, and regenerated at most once a day. Saving anything in the admin refreshes it at once.
@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = p.seoTitle?.trim() || p.title;
   const description = p.seoDescription?.trim() || p.excerpt;
   const canonical = canonicalFor(p.canonicalUrl, `/${p.slug}`);
+  const images = p.coverImage ? [{ url: p.coverImage, alt: p.coverImageAlt ?? "" }] : [DEFAULT_SHARE_IMAGE];
   return {
     // A custom SEO title is used exactly as written, like Rank Math does.
     title: p.seoTitle?.trim() ? { absolute: title } : title,
@@ -43,11 +44,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       title,
       description,
-      images: p.coverImage ? [{ url: p.coverImage, alt: p.coverImageAlt ?? "" }] : [],
+      images,
       publishedTime: p.publishedAt?.toISOString(),
       modifiedTime: p.updatedAt.toISOString(),
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
